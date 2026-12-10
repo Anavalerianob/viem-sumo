@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ViEm - Programa semafórico de tempo fixo (2 estágios)
+     Fase 1 (NS): verde N-S e S-N  |  Fase 2 (EW): verde E-W e W-E
+     Ciclo: verde 30s + amarelo 4s + vermelho geral 2s = 36s por fase
+     Ciclo total: 72s
+     Conforme MBST Vol V: amarelo 3-5s, vermelho geral 1-3s -->
+<tlLogics>
+    <tlLogic id="C" type="static" programID="tempo_fixo" offset="0">
+        <!-- Fase 1: NS verde (30s) -->
+        <phase duration="30" state="GGGgrrrrGGGgrrrr"/>
+        <!-- Entreverde 1: NS amarelo (4s) -->
+        <phase duration="4"  state="yyyyrrrryyyyrrrr"/>
+        <!-- Entreverde 1: tudo vermelho (2s) -->
+        <phase duration="2"  state="rrrrrrrrrrrrrrrr"/>
+        <!-- Fase 2: EW verde (30s) -->
+        <phase duration="30" state="rrrrGGGgrrrrGGGg"/>
+        <!-- Entreverde 2: EW amarelo (4s) -->
+        <phase duration="4"  state="rrrryyyyrrrryyyy"/>
+        <!-- Entreverde 2: tudo vermelho (2s) -->
+        <phase duration="2"  state="rrrrrrrrrrrrrrrr"/>
+    </tlLogic>
+</tlLogics>

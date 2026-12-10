@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Configuração base do SUMO para o cenário ViEm.
+     Este arquivo é usado apenas para abrir o cenário no sumo-gui manualmente.
+     O script viem_traci.py gera sua própria configuração. -->
+<configuration>
+    <input>
+        <net-file value="cruzamento.net.xml"/>
+        <route-files value="rotas.rou.xml"/>
+    </input>
+    <time>
+        <begin value="0"/>
+        <end value="900"/>
+        <step-length value="1.0"/>
+    </time>
+    <processing>
+        <time-to-teleport value="-1"/>
+    </processing>
+</configuration>

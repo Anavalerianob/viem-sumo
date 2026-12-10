@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ViEm - Conexões de conversão no cruzamento -->
+<connections>
+    <!-- De N: segue reto para S, vira para E e W -->
+    <connection from="N_C" to="C_S"/>
+    <connection from="N_C" to="C_E"/>
+    <connection from="N_C" to="C_W"/>
+
+    <!-- De S: segue reto para N, vira para E e W -->
+    <connection from="S_C" to="C_N"/>
+    <connection from="S_C" to="C_E"/>
+    <connection from="S_C" to="C_W"/>
+
+    <!-- De E: segue reto para W, vira para N e S -->
+    <connection from="E_C" to="C_W"/>
+    <connection from="E_C" to="C_N"/>
+    <connection from="E_C" to="C_S"/>
+
+    <!-- De W: segue reto para E, vira para N e S -->
+    <connection from="W_C" to="C_E"/>
+    <connection from="W_C" to="C_N"/>
+    <connection from="W_C" to="C_S"/>
+</connections>

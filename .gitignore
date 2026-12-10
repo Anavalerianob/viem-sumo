@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+*.log
+estados_gerados.py
+
+# rede gerada pelo netconvert (recriar com gerar_rede.py)
+*.net.xml
+
+# saídas intermediárias do SUMO: uma pasta por instante de chegada e por modo,
+# com as rotas e os tripinfo de cada execução. São ~17 mil arquivos e 2,4 GB.
+# O que o TCC usa são os CSVs consolidados, que ficam versionados.
+resultados/*.xml
+resultados_ciclo/t*/
+resultados_erros/t*/

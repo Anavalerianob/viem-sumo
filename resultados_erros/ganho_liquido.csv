@@ -1,0 +1,16 @@
+volume,k_db,ganho_ideal_s,ganho_liquido_s,retido_pct
+leve,10,14.0,13.9,100
+leve,6,14.0,13.9,99
+leve,3,14.0,13.6,97
+leve,0,14.0,9.7,69
+leve,-3,14.0,-3.2,-23
+congestionado,10,17.2,17.1,99
+congestionado,6,17.2,17.1,99
+congestionado,3,17.2,16.6,96
+congestionado,0,17.2,10.3,60
+congestionado,-3,17.2,-9.7,-56
+saturado,10,24.3,24.1,99
+saturado,6,24.3,24.0,99
+saturado,3,24.3,22.5,93
+saturado,0,24.3,3.8,16
+saturado,-3,24.3,-53.8,-222

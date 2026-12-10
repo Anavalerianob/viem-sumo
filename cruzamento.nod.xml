@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ViEm - Nós do cruzamento isolado -->
+<nodes>
+    <!-- Extremidades das vias (500m do centro em cada direção) -->
+    <node id="N" x="0"    y="500"  type="priority"/>
+    <node id="S" x="0"    y="-500" type="priority"/>
+    <node id="E" x="500"  y="0"    type="priority"/>
+    <node id="W" x="-500" y="0"    type="priority"/>
+
+    <!-- Centro do cruzamento -->
+    <node id="C" x="0" y="0" type="traffic_light"/>
+</nodes>

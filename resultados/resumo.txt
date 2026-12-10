@@ -1,0 +1,83 @@
+======================================================================
+ViEm - Análise dos resultados da simulação
+======================================================================
+
+──────────────────────────────────────────────────────────────────────
+VOLUME: LEVE
+──────────────────────────────────────────────────────────────────────
+
+  Tempo de travessia da viatura:
+    Modo A (normal):     101.60 ± 2.41 s  (n=10)
+    Modo B (preempção):  74.00 ± 0.00 s  (n=10)
+    Redução: 27.2%
+
+  Atraso médio dos veículos de fundo (timeLoss):
+    Modo A: 17.09 ± 1.10 s
+    Modo B: 17.53 ± 1.67 s
+
+  Fila média (veículos parados, amostrada a cada 60s):
+    Modo A: 2.06 ± 0.31
+    Modo B: 1.71 ± 0.41
+
+  Duração da preempção (Modo B): 33.70 ± 0.48 s
+
+──────────────────────────────────────────────────────────────────────
+VOLUME: CONGESTIONADO
+──────────────────────────────────────────────────────────────────────
+
+  Tempo de travessia da viatura:
+    Modo A (normal):     103.90 ± 4.58 s  (n=10)
+    Modo B (preempção):  74.40 ± 1.17 s  (n=10)
+    Redução: 28.4%
+
+  Atraso médio dos veículos de fundo (timeLoss):
+    Modo A: 19.65 ± 0.84 s
+    Modo B: 19.88 ± 0.43 s
+
+  Fila média (veículos parados, amostrada a cada 60s):
+    Modo A: 6.83 ± 0.67
+    Modo B: 5.59 ± 0.81
+
+  Duração da preempção (Modo B): 33.90 ± 0.88 s
+
+──────────────────────────────────────────────────────────────────────
+VOLUME: SATURADO
+──────────────────────────────────────────────────────────────────────
+
+  Tempo de travessia da viatura:
+    Modo A (normal):     111.20 ± 3.71 s  (n=10)
+    Modo B (preempção):  75.60 ± 2.22 s  (n=10)
+    Redução: 32.0%
+
+  Atraso médio dos veículos de fundo (timeLoss):
+    Modo A: 28.13 ± 0.90 s
+    Modo B: 29.01 ± 0.98 s
+
+  Fila média (veículos parados, amostrada a cada 60s):
+    Modo A: 22.93 ± 1.66
+    Modo B: 22.67 ± 1.70
+
+  Duração da preempção (Modo B): 34.30 ± 0.48 s
+
+======================================================================
+TABELA LATEX (copiar para a monografia)
+======================================================================
+
+\begin{table}[htb]
+\caption{Resultados da simulação}
+\label{tab:resultados_simulacao}
+\centering
+\begin{tabular}{l c c c c c}
+\hline
+Volume & Modo & Travessia (s) & Atraso fundo (s) & Fila média & Preempção (s) \\
+\hline
+Leve & A & 101.6 $\pm$ 2.4 & 17.1 $\pm$ 1.1 & 2.1 $\pm$ 0.3 & --- \\
+Leve & B & 74.0 $\pm$ 0.0 & 17.5 $\pm$ 1.7 & 1.7 $\pm$ 0.4 & 33.7 \\
+Congestionado & A & 103.9 $\pm$ 4.6 & 19.7 $\pm$ 0.8 & 6.8 $\pm$ 0.7 & --- \\
+Congestionado & B & 74.4 $\pm$ 1.2 & 19.9 $\pm$ 0.4 & 5.6 $\pm$ 0.8 & 33.9 \\
+Congestionado & A & 111.2 $\pm$ 3.7 & 28.1 $\pm$ 0.9 & 22.9 $\pm$ 1.7 & --- \\
+Congestionado & B & 75.6 $\pm$ 2.2 & 29.0 $\pm$ 1.0 & 22.7 $\pm$ 1.7 & 34.3 \\
+\hline
+\end{tabular}
+\legend{Fonte: Elaborado pela autora (2026).}
+\end{table}
