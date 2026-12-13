@@ -42,6 +42,9 @@ TEMPO_VERM_GERAL = 2.0         # segundos (MBST Vol V: 1-3s)
 TEMPO_ENTREVERDE = TEMPO_AMARELO + TEMPO_VERM_GERAL  # 6s
 TEMPO_PREEMPCAO_MAX = 60.0     # segundos (fail-safe)
 TEMPO_BLOQUEIO = 30.0          # segundos (anti-re-disparo)
+FILA_MAX = 3                   # pedidos (seção 4.3; mesmo valor do modelo verificado)
+INTERVALO_MIN = 72.0           # s de ciclo normal entre preempções (seção 4.4.1;
+                               # INTERVALO_MIN da FSM verificada, igual a um ciclo)
 VIATURA_ID = "ev_0"            # ID da viatura na simulação
 
 # Fases do programa semafórico (índices no .tll.xml)
@@ -84,19 +87,39 @@ class ViEmServidor:
     """
     Implementação da FSM do ViEm_Servidor para simulação TraCI.
 
-    Simula a detecção por zona de alcance (em vez de RSSI real)
-    e implementa a FSM de 4 estados com entreverde, fila FIFO,
-    fail-safe e anti-re-disparo.
+    Simula a detecção por zona de alcance (em vez de RSSI real) e implementa a FSM
+    de 4 estados com entreverde, intervalo mínimo, fail-safe e bloqueio por
+    identificador.
+
+    A fila de pedidos existe para alinhar a estrutura à FSM verificada, mas não é
+    exercitada: a simulação usa uma viatura por execução (seção 5.2), então nada é
+    enfileirado em nenhuma das execuções.
     """
 
     def __init__(self):
         self.estado = EstadoFSM.OCIOSO
         self.direcao_atual = None
         self.tempo_estado = 0.0
-        self.fila = deque(maxlen=4)
+        # Sem maxlen de propósito: um deque cheio descarta o mais ANTIGO, e a seção 4.3
+        # especifica o contrário, que o pedido NOVO é descartado. O limite é checado na
+        # inserção, se um dia houver mais de uma viatura por execução.
+        self.fila = deque()
         self.bloqueados = {}  # id_viatura -> tempo_desbloqueio
+        # o intervalo mínimo é contado a partir do retorno ao ciclo normal, e não da posição
+        # do ciclo, porque a retomada pode cair no meio dele
+        self.fim_ultima_preempcao = None
+        self.inicio_preempcao = None
+        self.n_preempcoes = 0
         self.fase_antes_preempcao = None
         self.log_eventos = []
+
+    def _intervalo_cumprido(self, tempo_sim: float) -> bool:
+        """Regra do intervalo mínimo (seção 4.4.1): uma nova preempção só abre depois de
+        INTERVALO_MIN segundos de ciclo normal desde o retorno da anterior. Sem ela, um
+        encerramento prematuro faz a viatura parada na fila reabrir a preempção em seguida."""
+        if self.fim_ultima_preempcao is None:
+            return True
+        return tempo_sim - self.fim_ultima_preempcao >= INTERVALO_MIN
 
     def _fase_corrente_eh_da_viatura(self, direcao: DirecaoViatura) -> bool:
         """Verifica se a fase corrente já é a da viatura."""
@@ -123,19 +146,25 @@ class ViEmServidor:
         self.fase_antes_preempcao = traci.trafficlight.getPhase(TL_ID)
 
         # Colocar amarelo na fase corrente
+        # Amarelo na fase ativa, que é a que está com verde OU com amarelo. A FSM verificada
+        # reinicia o amarelo inteiro nesse caso, então cortar o amarelo em curso deixaria o
+        # código diferente do modelo e violaria a P1 quando a fase interrompida é a conflitante.
+        # Fases: 0 NS verde, 1 NS amarelo, 2 vermelho geral, 3 EW verde, 4 EW amarelo, 5 vermelho geral
         fase_idx = traci.trafficlight.getPhase(TL_ID)
-        if fase_idx == FASE_NS_VERDE:
+        if fase_idx in (FASE_NS_VERDE, FASE_NS_VERDE + 1):
             traci.trafficlight.setRedYellowGreenState(TL_ID, ESTADO_AMARELO_NS)
-        elif fase_idx == FASE_EW_VERDE:
+        elif fase_idx in (FASE_EW_VERDE, FASE_EW_VERDE + 1):
             traci.trafficlight.setRedYellowGreenState(TL_ID, ESTADO_AMARELO_EW)
         else:
-            # Já está em transição, forçar tudo vermelho
+            # vermelho geral do ciclo: não há fase ativa para amarelar
             traci.trafficlight.setRedYellowGreenState(TL_ID, ESTADO_TUDO_VERMELHO)
 
     def _iniciar_preempcao(self, tempo_sim: float):
         """Transição EV_PRÉ -> PREEMPÇÃO: abre verde na fase da viatura."""
         self.estado = EstadoFSM.PREEMPCAO
         self.tempo_estado = 0.0
+        self.inicio_preempcao = tempo_sim
+        self.n_preempcoes += 1
 
         if self.direcao_atual == DirecaoViatura.NS:
             traci.trafficlight.setRedYellowGreenState(TL_ID, ESTADO_NS_VERDE)
@@ -149,7 +178,7 @@ class ViEmServidor:
 
         # Registrar evento
         self.log_eventos.append({
-            "tempo_inicio": tempo_sim - self.tempo_estado,
+            "tempo_inicio": self.inicio_preempcao,
             "tempo_fim": tempo_sim,
             "direcao": self.direcao_atual.value if self.direcao_atual else "?",
             "motivo_fim": motivo,
@@ -170,6 +199,8 @@ class ViEmServidor:
         # Regra 4 (seção 4.4.1): o ciclo volta pela fase seguinte à preemptada, para que a
         # aproximação que ficou fechada, e acumulou fila, receba o verde primeiro
         fase_retomada = FASE_EW_VERDE if self.direcao_atual == DirecaoViatura.NS else FASE_NS_VERDE
+
+        self.fim_ultima_preempcao = tempo_sim
 
         self.estado = EstadoFSM.OCIOSO
         self.direcao_atual = None
@@ -214,6 +245,10 @@ class ViEmServidor:
         self.bloqueados = {k: v for k, v in self.bloqueados.items() if v > tempo_sim}
 
         if self.estado == EstadoFSM.OCIOSO:
+            # Durante o intervalo mínimo o pedido aguarda na fila, como na FSM verificada
+            if not self._intervalo_cumprido(tempo_sim):
+                return
+
             # Verificar se há pedidos na fila
             if self.fila:
                 direcao = self.fila.popleft()
@@ -440,6 +475,8 @@ def executar_simulacao(modo: str, volume: str, seed: int, ev_time: float,
         "atraso_std_fundo": atraso_std_fundo,
         "fila_media": sum(filas_por_step) / len(filas_por_step) if filas_por_step else 0,
         "preempcao_duracao": preempcao_total,
+        # contagem explícita: sem ela, preempções repetidas não aparecem em nenhuma métrica
+        "n_preempcoes": servidor.n_preempcoes if servidor else 0,
         "n_veiculos_fundo": n_veiculos_fundo,
         "timeloss_medio_fundo": timeloss_medio_fundo,
     }
