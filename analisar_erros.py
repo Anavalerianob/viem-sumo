@@ -16,10 +16,15 @@ não recebe o verde, de modo que o encerramento prematuro pouco altera esse caso
 
 Uso: python analisar_erros.py
 """
-import csv, statistics as st
+import csv
+import os, statistics as st
 from collections import defaultdict
 
-MC = '/home/claude/exp/viem-sim/rssi/resultados'
+# caminho do viem-sim, por padrão clonado ao lado deste repositório.
+# Ajuste com a variável de ambiente VIEM_SIM se ele estiver em outro lugar.
+MC = os.environ.get('VIEM_SIM',
+                    os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                 '..', 'viem-sim', 'rssi', 'resultados'))
 VOLUMES = ('leve', 'congestionado', 'saturado')
 KS = (10, 6, 3, 0, -3)
 

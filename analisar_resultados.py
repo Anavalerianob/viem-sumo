@@ -120,7 +120,8 @@ def analisar(csv_file: str):
     print(r"\hline")
 
     for volume in ["leve", "congestionado", "saturado"]:
-        vol_label = "Leve" if volume == "leve" else "Congestionado"
+        vol_label = {"leve": "Leve", "congestionado": "Congestionado",
+                     "saturado": "Próximo da saturação"}[volume]
         for modo in ["A", "B"]:
             grupo = agrupar(resultados, modo, volume)
             if not grupo:
