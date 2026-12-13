@@ -8,11 +8,23 @@ cruzamento.nod.xml    Nós (vértices) da rede
 cruzamento.edg.xml    Arestas (vias) da rede
 cruzamento.con.xml    Conexões de conversão no cruzamento
 cruzamento.tll.xml    Programa semafórico de tempo fixo (2 estágios)
+gerar_rede.py         Gerador da rede a partir dos quatro XML acima
 gerar_rotas.py        Gerador de rotas (tráfego de fundo + viatura)
 viem_traci.py         Script TraCI principal (FSM do ViEm_Servidor)
-analisar_resultados.py  Análise estatística e geração de tabela LaTeX
+viem_traci_erros.py   O mesmo, com os dois modos de falha da detecção
+rodar.sh              Executa as bateladas de ponta a ponta
+varredura_ciclo.py    Varredura dos 72 instantes de chegada
+varredura_erros.py    Varredura dos dois modos de falha
+analisar_resultados.py  Análise da batelada de referência
+analisar_ciclo.py     Análise da varredura do ciclo
+analisar_erros.py     Composição do ganho líquido por fator K
+figura_ciclo.py       Gráfico do ganho por instante de chegada
 viem.sumocfg          Configuração para abrir no sumo-gui (opcional)
 README.txt            Este arquivo
+
+resultados/           Saída da batelada de referência
+resultados_ciclo/     Saída da varredura do ciclo e o gráfico
+resultados_erros/     Saída dos modos de falha e o ganho líquido
 
 
 ============================================================
@@ -47,7 +59,12 @@ PASSO 1: INSTALAR O SUMO
 --- Windows ---
 1. Baixar o instalador em: https://eclipse.dev/sumo/
    (Link direto: https://sumo.dlr.de/releases/)
-   Versão recomendada: 1.20.0 ou mais recente.
+   Os CSV deste repositório foram gerados com o SUMO 1.29. Use essa
+   versão se quiser reproduzir os números do TCC célula a célula.
+   Versões diferentes mudam alguns valores na primeira casa decimal,
+   porque o modelo de perseguição e o escoamento da fila mudam entre
+   releases. As médias por cenário variam pouco, mas as execuções
+   individuais não batem.
 2. Executar o instalador. Marcar a opção "Add SUMO to PATH".
 3. Após a instalação, abrir um terminal (cmd ou PowerShell) e testar:
      sumo --version
@@ -223,6 +240,7 @@ Semáforo (tempo fixo, 2 estágios):
 ViEm_Servidor (FSM):
   - Zona de detecção: 400m do centro
   - Entreverde: 6s (4s amarelo + 2s vermelho)
+  - Intervalo mínimo entre preempções: 72s (um ciclo)
   - Preempção máxima: 60s (fail-safe)
   - Bloqueio anti-re-disparo: 30s
 
@@ -349,6 +367,22 @@ acrescentados em viem_traci_erros.py:
   E  a regra de passagem declara a travessia com a viatura ainda
      a 200 m do centro; a preempção termina cedo demais
 
+O CSV traz a coluna n_preempcoes, que conta quantas preempções cada
+execução abriu. Ela existe por causa de um erro que passou despercebido
+na primeira rodada: o controlador não tinha o intervalo mínimo de 72 s,
+só o bloqueio de 30 s por viatura, então depois de um encerramento
+prematuro a viatura parada na fila reabria a preempção. Nenhuma métrica
+contava preempções, então isso não aparecia em lugar nenhum. Todas as
+2.160 execuções do modo E abriram entre 9 e 27 preempções.
+
+Depois da correção, cada execução abre uma ou duas preempções, nunca
+mais que isso. Na rodada publicada aqui, o modo D deu 2.084 execuções
+com uma e 76 com duas, e o modo E deu 1.184 com uma e 976 com duas. A
+segunda preempção é o comportamento previsto: a viatura não foi
+atendida, continua na zona de alcance e, cumpridos os 72 s de ciclo
+normal, o pedido dela é aceito de novo. Se aparecer execução com três
+ou mais, aí sim tem outra causa.
+
   python3 varredura_erros.py 2      (2 = número de processos)
   python3 analisar_erros.py
 
@@ -364,13 +398,14 @@ analisar_erros.py compõe os quatro resultados na mistura
 com p_dir e p_prem lidos de acerto_por_k.csv e passagem.csv (do
 repositório viem-sim), e grava resultados_erros/ganho_liquido.csv.
 
-Observação sobre as células não concluídas: no volume saturado, 45 das
-720 execuções do modo E não terminavam dentro dos 900 s de simulação,
-porque a viatura perde o verde e entra numa fila muito longa. Essas
-células foram reexecutadas com a janela do SUMO estendida para 2.400 s,
-mantendo a geração de tráfego de fundo em 900 s, de modo que o cenário
-é o mesmo e apenas o tempo de observação muda. Descartá-las enviesaria
-o resultado, pois são justamente os piores casos.
+Observação sobre as células não concluídas: na primeira rodada, 45 das
+720 execuções do modo E no volume saturado não terminavam dentro dos
+900 s, e foram reexecutadas à mão com a janela estendida para 2.400 s,
+procedimento que não ficou no código. Era sintoma do erro do intervalo
+mínimo: a viatura reabria a preempção indefinidamente e nunca cruzava.
+Com o intervalo corrigido isso não ocorre mais: na rodada publicada
+aqui, nenhuma das 4.320 execuções dos dois modos passou dos 900 s. Se
+alguma estourar, é para investigar, não para estender a janela.
 
 Observação sobre as simulações Monte Carlo: em monte_carlo_rssi.py e
 monte_carlo_passagem.py o gerador aleatório é criado uma vez no módulo
